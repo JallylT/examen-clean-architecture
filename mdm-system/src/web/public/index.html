@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MDM System - Master Data Management</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .header {
+      background: white;
+      padding: 20px 30px;
+      border-radius: 10px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header h1 {
+      color: #667eea;
+      font-size: 24px;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .badge {
+      padding: 5px 15px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .badge-admin {
+      background: #ff6b6b;
+      color: white;
+    }
+
+    .badge-client {
+      background: #51cf66;
+      color: white;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.3s;
+    }
+
+    .btn-primary {
+      background: #667eea;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #5568d3;
+    }
+
+    .btn-danger {
+      background: #ff6b6b;
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background: #ff5252;
+    }
+
+    .btn-success {
+      background: #51cf66;
+      color: white;
+    }
+
+    .btn-success:hover {
+      background: #40c057;
+    }
+
+    .content {
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+
+    .login-form {
+      max-width: 400px;
+      margin: 50px auto;
+      background: white;
+      padding: 40px;
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    .login-form h2 {
+      text-align: center;
+      color: #667eea;
+      margin-bottom: 30px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 5px;
+      color: #333;
+      font-weight: 500;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 10px;
+      border: 2px solid #e0e0e0;
+      border-radius: 5px;
+      font-size: 14px;
+      transition: border 0.3s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      border-bottom: 2px solid #e0e0e0;
+    }
+
+    .tab {
+      padding: 10px 20px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      color: #666;
+      position: relative;
+      transition: color 0.3s;
+    }
+
+    .tab.active {
+      color: #667eea;
+    }
+
+    .tab.active::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: #667eea;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .product-card {
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      padding: 20px;
+      transition: all 0.3s;
+    }
+
+    .product-card:hover {
+      border-color: #667eea;
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+    }
+
+    .product-card h3 {
+      color: #333;
+      margin-bottom: 10px;
+      font-size: 18px;
+    }
+
+    .product-card .ean {
+      color: #666;
+      font-size: 12px;
+      margin-bottom: 15px;
+    }
+
+    .product-attributes {
+      margin-top: 15px;
+      padding-top: 15px;
+      border-top: 1px solid #e0e0e0;
+    }
+
+    .attribute {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .attribute-key {
+      color: #666;
+      font-weight: 500;
+    }
+
+    .attribute-value {
+      color: #333;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      max-width: 500px;
+      width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .modal-header h2 {
+      color: #667eea;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: #666;
+    }
+
+    .alert {
+      padding: 15px;
+      border-radius: 5px;
+      margin-bottom: 20px;
+    }
+
+    .alert-success {
+      background: #d3f9d8;
+      color: #2b8a3e;
+      border: 1px solid #8ce99a;
+    }
+
+    .alert-error {
+      background: #ffe3e3;
+      color: #c92a2a;
+      border: 1px solid #ffa8a8;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: #666;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #999;
+    }
+
+    .empty-state-icon {
+      font-size: 48px;
+      margin-bottom: 20px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .btn-small {
+      padding: 5px 15px;
+      font-size: 12px;
+    }
+
+    .admin-only {
+      display: none;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .stat-card {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 36px;
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+
+    .stat-label {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+  <!-- Login Screen -->
+  <div id="loginScreen" class="login-form">
+    <h2>🔐 Connexion MDM</h2>
+    <div id="loginAlert"></div>
+    <form id="loginForm">
+      <div class="form-group">
+        <label>Nom d'utilisateur</label>
+        <input type="text" id="username" required>
+        <small style="color: #666; display: block; margin-top: 5px;">
+          Admin: admin / Client: client
+        </small>
+      </div>
+      <div class="form-group">
+        <label>Mot de passe</label>
+        <input type="password" id="password" required>
+        <small style="color: #666; display: block; margin-top: 5px;">
+          Mot de passe: password
+        </small>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width: 100%;">
+        Se connecter
+      </button>
+    </form>
+  </div>
+
+  <!-- Main App -->
+  <div id="mainApp" style="display: none;">
+    <div class="container">
+      <!-- Header -->
+      <div class="header">
+        <h1>MDM System</h1>
+        <div class="user-info">
+          <span id="userRole" class="badge"></span>
+          <span id="userName"></span>
+          <button class="btn btn-danger btn-small" onclick="logout()">
+            Déconnexion
+          </button>
+        </div>
+      </div>
+
+      <!-- Stats Dashboard -->
+      <div class="stats">
+        <div class="stat-card">
+          <div class="stat-number" id="statProducts">0</div>
+          <div class="stat-label">Produits</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="statTypologies">0</div>
+          <div class="stat-label">Typologies</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="statMedia">0</div>
+          <div class="stat-label">Médias</div>
+        </div>
+      </div>
+
+      <!-- Main Content -->
+      <div class="content">
+        <div id="alertContainer"></div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+          <button class="tab active" onclick="switchTab('products')">
+            Produits
+          </button>
+          <button class="tab" onclick="switchTab('typologies')">
+            Typologies
+          </button>
+          <button class="tab" onclick="switchTab('media')">
+            Médias
+          </button>
+        </div>
+
+        <!-- Products Tab -->
+        <div id="productsTab" class="tab-content active">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2>Liste des Produits</h2>
+            <button class="btn btn-success admin-only" onclick="openModal('createProduct')">
+              Nouveau Produit
+            </button>
+          </div>
+          <div id="productsContainer" class="loading">Chargement...</div>
+        </div>
+
+        <!-- Typologies Tab -->
+        <div id="typologiesTab" class="tab-content">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2>Liste des Typologies</h2>
+            <button class="btn btn-success admin-only" onclick="openModal('createTypology')">
+              Nouvelle Typologie
+            </button>
+          </div>
+          <div id="typologiesContainer" class="loading">Chargement...</div>
+        </div>
+
+        <!-- Media Tab -->
+        <div id="mediaTab" class="tab-content">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2>Liste des Médias</h2>
+            <button class="btn btn-success admin-only" onclick="openModal('uploadMedia')">
+              Upload Média
+            </button>
+          </div>
+          <div id="mediaContainer" class="loading">Chargement...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Create Product -->
+  <div id="modalCreateProduct" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Créer un Produit</h2>
+        <button class="close-btn" onclick="closeModal('createProduct')">&times;</button>
+      </div>
+      <form id="createProductForm">
+        <div class="form-group">
+          <label>Nom du produit</label>
+          <input type="text" name="name" required placeholder="Ex: T-shirt Bleu">
+        </div>
+        <div class="form-group">
+          <label>Code EAN</label>
+          <input type="text" name="eanCode" required pattern="[0-9]{13}" placeholder="1234567890123">
+        </div>
+        <div class="form-group">
+          <label>Typologie</label>
+          <select name="typologyId" required id="productTypologySelect">
+            <option value="">Sélectionner une typologie...</option>
+          </select>
+        </div>
+        <div id="dynamicAttributes"></div>
+        <div style="display: flex; gap: 10px; margin-top: 20px;">
+          <button type="submit" class="btn btn-success" style="flex: 1;">
+            Créer le produit
+          </button>
+          <button type="button" class="btn btn-danger" onclick="closeModal('createProduct')" style="flex: 1;">
+            Annuler
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Create Typology -->
+  <div id="modalCreateTypology" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Créer une Typologie</h2>
+        <button class="close-btn" onclick="closeModal('createTypology')">&times;</button>
+      </div>
+      <form id="createTypologyForm">
+        <div class="form-group">
+          <label>Nom de la typologie *</label>
+          <input type="text" name="name" required placeholder="Ex: Vêtement">
+        </div>
+        
+        <h3 style="margin: 20px 0 10px 0;">Attributs</h3>
+        <div id="attributesList">
+          <!-- Les attributs seront ajoutés ici dynamiquement -->
+        </div>
+        
+        <button type="button" class="btn btn-primary" onclick="addAttributeField()" style="width: 100%; margin-top: 10px;">
+          ➕ Ajouter un attribut
+        </button>
+        
+        <div style="display: flex; gap: 10px; margin-top: 20px;">
+          <button type="submit" class="btn btn-success" style="flex: 1;">
+            Créer la typologie
+          </button>
+          <button type="button" class="btn btn-danger" onclick="closeModal('createTypology')" style="flex: 1;">
+            Annuler
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Upload Media -->
+  <div id="modalUploadMedia" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Upload Média</h2>
+        <button class="close-btn" onclick="closeModal('uploadMedia')">&times;</button>
+      </div>
+      <form id="uploadMediaForm">
+        <div class="form-group">
+          <label>Fichier</label>
+          <input type="file" name="file" required accept="image/*,video/*,.pdf">
+        </div>
+        <div class="form-group">
+          <label>Titre</label>
+          <input type="text" name="title">
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea name="description" rows="3"></textarea>
+        </div>
+        <div style="display: flex; gap: 10px; margin-top: 20px;">
+          <button type="submit" class="btn btn-success" style="flex: 1;">
+            Upload
+          </button>
+          <button type="button" class="btn btn-danger" onclick="closeModal('uploadMedia')" style="flex: 1;">
+            Annuler
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
